@@ -143,8 +143,9 @@ export const NestedOption = <OptionType extends NestedSelectOption>({
                             }}
                             icon={CaretLeft}
                             rotate={isOpen ? '90' : '270'}
-                            size="xl"
+                            size="sm"
                             color="gray"
+                            weight="bold"
                             style={{ cursor: 'pointer', marginLeft: '4px' }}
                         />
                     )}

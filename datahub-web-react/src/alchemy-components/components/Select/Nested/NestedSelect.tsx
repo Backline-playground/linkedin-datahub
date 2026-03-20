@@ -1,15 +1,18 @@
-import { Dropdown } from '@components';
+import { Dropdown, Text } from '@components';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { NestedOption } from '@components/components/Select/Nested/NestedOption';
 import { NestedSelectOption } from '@components/components/Select/Nested/types';
 import { filterNestedSelectOptions } from '@components/components/Select/Nested/utils';
 import {
+    ActionButtonsContainer,
     Container,
     DropdownContainer,
+    LabelContainer,
     OptionList,
     SelectBase,
     SelectLabel,
+    StyledCheckbox,
 } from '@components/components/Select/components';
 import DropdownFooterActions from '@components/components/Select/private/DropdownFooterActions';
 import DropdownSearchBar from '@components/components/Select/private/DropdownSearchBar';
@@ -25,9 +28,13 @@ export interface SelectProps<OptionType extends NestedSelectOption = NestedSelec
     options: OptionType[];
     label?: string;
     value?: string;
+    values?: string[];
     initialValues?: OptionType[];
     onCancel?: () => void;
     onUpdate?: (selectedValues: OptionType[]) => void;
+    onClear?: () => void;
+    onClose?: () => void;
+    onToggle?: (isOpen: boolean) => void;
     size?: SelectSizeOptions;
     showSearch?: boolean;
     isDisabled?: boolean;
@@ -39,7 +46,6 @@ export interface SelectProps<OptionType extends NestedSelectOption = NestedSelec
     onSearch?: (query: string) => void;
     width?: number | 'full' | 'fit-content';
     minWidth?: string;
-    height?: number;
     placeholder?: string;
     searchPlaceholder?: string;
     isLoadingParentChildList?: boolean;
@@ -51,6 +57,8 @@ export interface SelectProps<OptionType extends NestedSelectOption = NestedSelec
     selectLabelProps?: SelectLabelProps;
     renderCustomOptionText?: CustomOptionRenderer<OptionType>;
     dataTestId?: string;
+    ignoreMaxHeight?: boolean;
+    visibilityDeps?: React.DependencyList;
 }
 
 export const selectDefaults: SelectProps = {
@@ -63,29 +71,32 @@ export const selectDefaults: SelectProps = {
     isRequired: false,
     isMultiSelect: true,
     width: 255,
-    height: 425,
     shouldDisplayConfirmationFooter: false,
+    showClear: true,
 };
 
 export const NestedSelect = <OptionType extends NestedSelectOption = NestedSelectOption>({
     options = [],
     label = selectDefaults.label,
+    values,
     initialValues = [],
     onUpdate,
+    onClear,
+    onClose,
+    onToggle,
     loadData,
     onSearch,
     showSearch = selectDefaults.showSearch,
     isDisabled = selectDefaults.isDisabled,
     isReadOnly = selectDefaults.isReadOnly,
     isRequired = selectDefaults.isRequired,
-    isMultiSelect = selectDefaults.isMultiSelect,
+    showClear = selectDefaults.showClear,
     size = selectDefaults.size,
+    isMultiSelect = selectDefaults.isMultiSelect,
     areParentsSelectable = true,
     placeholder,
     searchPlaceholder,
-    height = selectDefaults.height,
     isLoadingParentChildList = false,
-    showClear = false,
     shouldAlwaysSyncParentValues = false,
     hideParentCheckbox = false,
     implicitlySelectChildren = true,
@@ -93,6 +104,8 @@ export const NestedSelect = <OptionType extends NestedSelectOption = NestedSelec
     selectLabelProps,
     renderCustomOptionText,
     dataTestId,
+    ignoreMaxHeight = false,
+    visibilityDeps,
     ...props
 }: SelectProps<OptionType>) => {
     const [searchQuery, setSearchQuery] = useState('');
@@ -100,12 +113,28 @@ export const NestedSelect = <OptionType extends NestedSelectOption = NestedSelec
     const [stagedOptions, setStagedOptions] = useState<OptionType[]>(initialValues);
     const selectRef = useRef<HTMLDivElement>(null);
     const dropdownRef = useRef<HTMLDivElement>(null);
+    const prevIsOpenRef = useRef<boolean>(false);
     const {
         isOpen,
         isVisible,
         close: closeDropdown,
         toggle: toggleDropdown,
-    } = useSelectDropdown(false, selectRef, dropdownRef);
+    } = useSelectDropdown(false, selectRef, dropdownRef, visibilityDeps, onClose, onToggle);
+
+    // Apply staged values when dropdown closes (if not using confirmation footer)
+    useEffect(() => {
+        if (prevIsOpenRef.current && !isOpen) {
+            if (!shouldDisplayConfirmationFooter) {
+                // Apply staged values
+                setSelectedOptions(stagedOptions);
+                onUpdate?.(stagedOptions);
+            } else {
+                // Reset staged values to selected values
+                setStagedOptions(selectedOptions);
+            }
+        }
+        prevIsOpenRef.current = isOpen;
+    }, [isOpen]); // eslint-disable-line react-hooks/exhaustive-deps
 
     useEffect(() => {
         if (initialValues && shouldAlwaysSyncParentValues) {
@@ -118,6 +147,15 @@ export const NestedSelect = <OptionType extends NestedSelectOption = NestedSelec
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [initialValues]);
+
+    useEffect(() => {
+        if (values !== undefined && selectedOptions.map((o) => o.value).join(',') !== values.join(',')) {
+            const newSelectedOptions = options.filter((opt) => values.includes(opt.value));
+            if (newSelectedOptions.length > 0) {
+                setSelectedOptions(newSelectedOptions);
+            }
+        }
+    }, [values, options, selectedOptions]);
 
     const handleSelectClick = useCallback(() => {
         if (!isDisabled && !isReadOnly) {
@@ -136,15 +174,6 @@ export const NestedSelect = <OptionType extends NestedSelectOption = NestedSelec
     const filteredOptions = useMemo(() => {
         return filterNestedSelectOptions(options, searchQuery);
     }, [options, searchQuery]);
-
-    // Instead of calling the update function individually whenever selectedOptions changes,
-    // we use the useEffect hook to trigger the onUpdate function automatically when selectedOptions is updated.
-    useEffect(() => {
-        if (onUpdate && !shouldDisplayConfirmationFooter) {
-            onUpdate(selectedOptions);
-        }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [selectedOptions, shouldDisplayConfirmationFooter]);
 
     // Sync staged and selected options automaticly when shouldDisplayConfirmationFooter disabled
     useEffect(() => {
@@ -225,20 +254,6 @@ export const NestedSelect = <OptionType extends NestedSelectOption = NestedSelec
         }
     }, [closeDropdown, onUpdate]);
 
-    const onDropdownOpenChange = useCallback(
-        (open: boolean) => {
-            // reset staged options on dropdown's closing when shouldDisplayConfirmationFooter enabled
-            if (shouldDisplayConfirmationFooter && !open) {
-                setStagedOptions(selectedOptions);
-            }
-        },
-        [selectedOptions, shouldDisplayConfirmationFooter],
-    );
-
-    useEffect(() => {
-        onDropdownOpenChange(isOpen);
-    }, [isOpen, onDropdownOpenChange]);
-
     // generate map for options to quickly fetch children
     const parentValueToOptions: { [parentValue: string]: OptionType[] } = {};
     filteredOptions.forEach((o) => {
@@ -251,7 +266,15 @@ export const NestedSelect = <OptionType extends NestedSelectOption = NestedSelec
     const rootOptions = parentValueToOptions[NO_PARENT_VALUE] || [];
 
     return (
-        <Container ref={selectRef} size={size || 'md'} width={props.width || 255} $minWidth={props.minWidth}>
+        <Container
+            ref={selectRef}
+            size={size || 'md'}
+            width={props.width || 255}
+            $minWidth={props.minWidth}
+            $selectLabelVariant={selectLabelProps?.variant}
+            isSelected={selectedOptions.length > 0}
+            data-testid={dataTestId}
+        >
             {label && <SelectLabel onClick={handleSelectClick}>{label}</SelectLabel>}
             {isVisible && (
                 <Dropdown
@@ -261,7 +284,7 @@ export const NestedSelect = <OptionType extends NestedSelectOption = NestedSelec
                     dropdownRender={() => (
                         <DropdownContainer
                             ref={dropdownRef}
-                            style={{ maxHeight: height, overflow: 'auto' }}
+                            ignoreMaxHeight={ignoreMaxHeight}
                             data-testid={dataTestId ? `${dataTestId}-dropdown` : undefined}
                         >
                             {showSearch && (

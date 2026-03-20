@@ -52,6 +52,8 @@ export const SimpleSelect = <OptionType extends SelectOption = SelectOption>({
     initialValues,
     onUpdate,
     onClear,
+    onClose,
+    onToggle,
     showSearch = selectDefaults.showSearch,
     isDisabled = selectDefaults.isDisabled,
     isReadOnly = selectDefaults.isReadOnly,
@@ -96,7 +98,7 @@ export const SimpleSelect = <OptionType extends SelectOption = SelectOption>({
         isVisible,
         close: closeDropdown,
         toggle: toggleDropdown,
-    } = useSelectDropdown(false, selectRef, dropdownRef, visibilityDeps);
+    } = useSelectDropdown(false, selectRef, dropdownRef, visibilityDeps, onClose, onToggle);
     const [areAllSelected, setAreAllSelected] = useState(false);
     const [openSelectedValues, setOpenSelectedValues] = useState<string[]>([]);
 

@@ -220,7 +220,7 @@ export default function QueriesListSection({
                         </Popover>
                     )}
                 </TitleWrapper>
-                {section === QueriesTabSection.Popular && (
+                {/* {section === QueriesTabSection.Popular && (
                     <FiltersContainer>
                         <QueryFilters
                             selectedUsersFilter={selectedUsersFilter}
@@ -230,7 +230,7 @@ export default function QueriesListSection({
                             setPage={setPage}
                         />
                     </FiltersContainer>
-                )}
+                )} */}
                 {section === QueriesTabSection.Highlighted && (
                     <AddButton
                         dataTestId="add-query-button"

@@ -31,6 +31,8 @@ export interface SelectProps<OptionType extends SelectOption = SelectOption> {
     initialValues?: string[];
     onCancel?: () => void;
     onClear?: () => void;
+    onClose?: () => void;
+    onToggle?: (isOpen: boolean) => void;
     onUpdate?: (selectedValues: string[]) => void;
     size?: SelectSizeOptions;
     icon?: React.ComponentType<any>;

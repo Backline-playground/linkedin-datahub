@@ -6,7 +6,7 @@ import { BaseEntitySelectOption } from '@app/searchV2/filtersV2/filters/BaseEnti
 import { DEBOUNCE_ON_SEARCH_TIMEOUT_MS } from '@app/searchV2/filtersV2/filters/constants';
 import useValues from '@app/searchV2/filtersV2/filters/hooks/useValues';
 import { FilterComponentProps } from '@app/searchV2/filtersV2/types';
-import { Select } from '@src/alchemy-components';
+import { SimpleSelect } from '@src/alchemy-components';
 import { Entity, EntityType, FilterOperator } from '@src/types.generated';
 
 interface BaseEntityFilterProps extends FilterComponentProps {
@@ -57,7 +57,7 @@ export default function BaseEntityFilter({
     if (options.length === 0) return null;
 
     return (
-        <Select<BaseEntitySelectOption>
+        <SimpleSelect<BaseEntitySelectOption>
             size="sm"
             values={values}
             onUpdate={onSelectUpdate}
@@ -70,6 +70,7 @@ export default function BaseEntityFilter({
             width="fit-content"
             dataTestId={dataTestId}
             onSearchChange={onSearch}
+            filterResultsByQuery={false}
         />
     );
 }
