@@ -11,9 +11,9 @@ const nevigateGlossaryPage = () => {
   cy.wait(1000);
 };
 
-const createTerm = (glossaryTerm) => {
+const createTerm = (term) => {
   cy.waitTextVisible("Create Glossary Term");
-  cy.enterTextInTestId("create-glossary-entity-modal-name", glossaryTerm);
+  cy.enterTextInTestId("create-glossary-entity-modal-name", term);
   cy.clickOptionWithTestId("glossary-entity-modal-create-button");
 };
 

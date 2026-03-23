@@ -7,7 +7,7 @@ module.exports = (on, config) => {
   on("task", {
     logMemoryUsage(browserMemoryUsage) {
       const formatBytes = (bytes) =>
-        (bytes / 1024 / 1024 / 1024).toFixed(3) + " GB";
+        `${(bytes / 1024 / 1024 / 1024).toFixed(3)} GB`;
 
       if (browserMemoryUsage) {
         console.log("=== Browser Tab Memory Usage ===");

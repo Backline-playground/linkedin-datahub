@@ -153,11 +153,11 @@ describe.skip("Manage Ingestion and Secret Privileges", () => {
       cy.visit("/settings/identities/users");
       cy.logout();
       cy.visit(inviteLink);
-      const { name, email } = tryToSignUp();
-      registeredEmail = email;
+      const { name: userName, email: userEmail } = tryToSignUp();
+      registeredEmail = userEmail;
       cy.waitTextVisible("Welcome back");
       cy.hideOnboardingTour();
-      cy.waitTextVisible(name);
+      cy.waitTextVisible(userName);
     });
   });
 
