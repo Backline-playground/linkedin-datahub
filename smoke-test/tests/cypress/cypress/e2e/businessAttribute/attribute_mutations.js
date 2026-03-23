@@ -93,7 +93,7 @@ describe("attribute list adding tags and terms", () => {
     setBusinessAttributeFeatureFlag();
     cy.login();
     cy.visit(
-      "/business-attribute/" + "urn:li:businessAttribute:cypressTestAttribute",
+      "/business-attribute/urn:li:businessAttribute:cypressTestAttribute",
     );
     cy.wait("@apiCall").then(() => {
       if (!businessAttributeEntityEnabled) {

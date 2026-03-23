@@ -15,6 +15,21 @@ module.exports = {
         sourceType: "script",
       },
     },
+    {
+      files: ["cypress/plugins/**/*.js"],
+      rules: {
+        "no-console": "off",
+      },
+    },
+    {
+      files: ["cypress.config.js", "cypress/support/**/*.js"],
+      rules: {
+        "import/no-extraneous-dependencies": [
+          "error",
+          { devDependencies: true },
+        ],
+      },
+    },
   ],
   parserOptions: {
     ecmaVersion: "latest",

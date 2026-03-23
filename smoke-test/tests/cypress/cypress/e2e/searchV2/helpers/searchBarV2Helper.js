@@ -40,7 +40,7 @@ export class SearchBarV2Helper {
     return cy.getWithTestId(this.searchBarTestId);
   }
 
-  openByShortcut() {
+  static openByShortcut() {
     cy.get("body").type("{ctrl}{shift}k", { release: true });
     cy.focused().clear();
   }
@@ -57,7 +57,7 @@ export class SearchBarV2Helper {
     this.get().clear();
   }
 
-  pressEscape() {
+  static pressEscape() {
     cy.get("body").type("{esc}", { release: true });
   }
 

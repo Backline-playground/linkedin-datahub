@@ -42,51 +42,54 @@ describe("download lineage results to .csv file", () => {
     // Verify 1st degree of dependencies
     cy.contains("Impact Analysis").click();
     downloadCsvFile("first_degree_results.csv");
-    const first_degree_csv = cy.readFile(
-      "cypress/downloads/first_degree_results.csv",
+    cy.readFile("cypress/downloads/first_degree_results.csv").then(
+      (first_degree_csv) => {
+        first_degree.forEach((urn) => {
+          expect(first_degree_csv).to.contain(urn);
+        });
+        second_degree.forEach((urn) => {
+          expect(first_degree_csv).to.not.contain(urn);
+        });
+        third_degree_plus.forEach((urn) => {
+          expect(first_degree_csv).to.not.contain(urn);
+        });
+      },
     );
-    first_degree.forEach((urn) => {
-      first_degree_csv.should("contain", urn);
-    });
-    second_degree.forEach((urn) => {
-      first_degree_csv.should("not.contain", urn);
-    });
-    third_degree_plus.forEach((urn) => {
-      first_degree_csv.should("not.contain", urn);
-    });
 
     // Verify 1st and 2nd degree of dependencies
     cy.get('[data-testid="facet-degree-2"]').click().wait(5000);
     cy.contains(/1 - [8-9] of [8-9]/);
     downloadCsvFile("second_degree_results.csv");
-    const second_degree_csv = cy.readFile(
-      "cypress/downloads/second_degree_results.csv",
+    cy.readFile("cypress/downloads/second_degree_results.csv").then(
+      (second_degree_csv) => {
+        first_degree.forEach((urn) => {
+          expect(second_degree_csv).to.contain(urn);
+        });
+        second_degree.forEach((urn) => {
+          expect(second_degree_csv).to.contain(urn);
+        });
+        third_degree_plus.forEach((urn) => {
+          expect(second_degree_csv).to.not.contain(urn);
+        });
+      },
     );
-    first_degree.forEach((urn) => {
-      second_degree_csv.should("contain", urn);
-    });
-    second_degree.forEach((urn) => {
-      second_degree_csv.should("contain", urn);
-    });
-    third_degree_plus.forEach((urn) => {
-      second_degree_csv.should("not.contain", urn);
-    });
 
     // Verify 1st 2nd and 3+ degree of dependencies(Verify multi page download)
     cy.get('[data-testid="facet-degree-3+"]').click().wait(5000);
     cy.contains(/1 - 10/);
     downloadCsvFile("third_plus_degree_results.csv");
-    const third_degree_csv = cy.readFile(
-      "cypress/downloads/third_plus_degree_results.csv",
+    cy.readFile("cypress/downloads/third_plus_degree_results.csv").then(
+      (third_degree_csv) => {
+        first_degree.forEach((urn) => {
+          expect(third_degree_csv).to.contain(urn);
+        });
+        second_degree.forEach((urn) => {
+          expect(third_degree_csv).to.contain(urn);
+        });
+        third_degree_plus.forEach((urn) => {
+          expect(third_degree_csv).to.contain(urn);
+        });
+      },
     );
-    first_degree.forEach((urn) => {
-      third_degree_csv.should("contain", urn);
-    });
-    second_degree.forEach((urn) => {
-      third_degree_csv.should("contain", urn);
-    });
-    third_degree_plus.forEach((urn) => {
-      third_degree_csv.should("contain", urn);
-    });
   });
 });

@@ -15,6 +15,7 @@ const handledResizeLoopErrors = () => {
     ) {
       return false; // Prevent Cypress from failing the test on these specific errors
     }
+    return true;
   });
 };
 
@@ -56,8 +57,8 @@ const moveDomaintoParent = () => {
   cy.clickOptionWithTestId("move-domain-modal-move-button");
 };
 
-const getDomainList = (domainName) => {
-  cy.contains("span.ant-typography-ellipsis", domainName)
+const getDomainList = (name) => {
+  cy.contains("span.ant-typography-ellipsis", name)
     .parent('[data-testid="domain-options-list"]')
     .find('[aria-label="right"]')
     .click();

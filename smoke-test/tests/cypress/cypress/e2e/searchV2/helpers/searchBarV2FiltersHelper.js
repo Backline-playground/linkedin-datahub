@@ -97,11 +97,11 @@ export class SearchBarV2FiltersHelper {
     this.cancel(filterName);
   }
 
-  getTestIdForFilterBase(filterName) {
+  static getTestIdForFilterBase(filterName) {
     return `filter-${filterName}-base`;
   }
 
-  getTestIdForFilterDropdown(filterName) {
+  static getTestIdForFilterDropdown(filterName) {
     return `filter-${filterName}-dropdown`;
   }
 }

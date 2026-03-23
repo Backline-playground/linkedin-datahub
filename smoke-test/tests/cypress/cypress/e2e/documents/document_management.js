@@ -383,7 +383,7 @@ describe("Document Management End-to-End Test", () => {
   });
 
   describe("Document Hierarchy Operations", () => {
-    it("should create two documents, move one to the other, and verify nesting", function () {
+    it("should create two documents, move one to the other, and verify nesting", () => {
       // Navigate to Context Documents page
       cy.visit("/context/documents");
       cy.wait(2000);
